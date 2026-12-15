@@ -9,12 +9,17 @@
  */
 {
   "sections": {
-    "main": {
-      "type": "hello-world",
+    "hero": {
+      "type": "hero",
+      "settings": {}
+    },
+    "catalog": {
+      "type": "home-catalog",
       "settings": {}
     }
   },
   "order": [
-    "main"
+    "hero",
+    "catalog"
   ]
 }

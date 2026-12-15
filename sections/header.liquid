@@ -1,54 +1,113 @@
-<header>
-  <h2 class="header__title">
-    {{ shop.name | link_to: routes.root_url }}
-  </h2>
+<header class="header">
+  <div class="header__top">
+    <a href="{{ routes.root_url }}" class="header__logo">
+      <img src="{{ 'logo.png' | asset_url }}" alt="{{ shop.name }}" width="40" height="40">
+      <span class="header__shop-name">{{ shop.name }}</span>
+    </a>
 
-  <div class="header__menu">
-    {% for link in section.settings.menu.links %}
-      {{ link.title | link_to: link.url }}
-    {% endfor %}
-  </div>
-
-  <div class="header__icons">
-    {% if shop.customer_accounts_enabled %}
-      {{ 'icon-account.svg' | inline_asset_content | link_to: routes.account_url }}
-    {% endif %}
-
-    <a href="{{ routes.cart_url }}">
-      {% if cart.item_count > 0 %}
-        <sup>{{ cart.item_count }}</sup>
+    <div class="header__icons">
+      {% if shop.customer_accounts_enabled %}
+        {% if customer %}
+          <a href="{{ routes.account_url }}" class="header__icon" title="{{ 'header.account' | t }}">
+            {{ 'icon-account.svg' | inline_asset_content }}
+          </a>
+        {% else %}
+          <a href="{{ routes.account_login_url }}" class="header__icon" title="{{ 'header.sign_in' | t }}">
+            {{ 'icon-account.svg' | inline_asset_content }}
+          </a>
+        {% endif %}
       {% endif %}
 
-      {{ 'icon-cart.svg' | inline_asset_content }}
-    </a>
+      <button class="header__icon header__cart" title="{{ 'cart.title' | t }}" data-cart-drawer-toggle>
+        {{ 'icon-cart.svg' | inline_asset_content }}
+        {% if cart.item_count > 0 %}
+          <span class="header__cart-count">{{ cart.item_count }}</span>
+        {% endif %}
+      </button>
+    </div>
   </div>
+
 </header>
 
 {% stylesheet %}
-  header {
-    height: 5rem;
+  .header {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    background: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header__top {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0.75rem 0;
   }
-  header a {
-    position: relative;
+
+  .header__logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     text-decoration: none;
     color: var(--color-foreground);
+    flex-shrink: 0;
   }
-  header a sup {
-    position: absolute;
-    left: 100%;
-    overflow: hidden;
-    max-width: var(--page-margin);
+  .header__logo img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
   }
-  header svg {
-    width: 2rem;
+  .header__shop-name {
+    font-weight: 700;
+    font-size: 1.125rem;
+    letter-spacing: -0.01em;
   }
-  header .header__menu,
-  header .header__icons {
+
+  .header__icons {
     display: flex;
+    align-items: center;
     gap: 1rem;
+    flex-shrink: 0;
+  }
+  .header__icon {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: var(--color-foreground);
+    position: relative;
+    transition: opacity 0.2s;
+  }
+  .header__icon:hover { opacity: 0.7; }
+  button.header__icon {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+  }
+  .header__icon svg { width: 1.5rem; height: 1.5rem; }
+
+  .header__cart-count {
+    position: absolute;
+    top: -6px;
+    right: -8px;
+    background: #e53e3e;
+    color: #fff;
+    font-size: 0.625rem;
+    font-weight: 700;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  @media (max-width: 768px) {
+    .header__top { flex-wrap: wrap; }
+.header__shop-name { font-size: 0.9375rem; }
   }
 {% endstylesheet %}
 

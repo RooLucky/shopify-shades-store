@@ -1,6 +1,9 @@
 {
   "general": {
     "404": "Not found",
+    "account": "Account",
+    "activate_account": "Activate account",
+    "addresses": "Addresses",
     "article": "Article",
     "block": "Block",
     "blog": "Blog",
@@ -13,7 +16,15 @@
     "column": "Column",
     "content": "Content",
     "custom_section": "Custom section",
+    "featured_collection": "Featured collection",
+    "featured_products": "Featured products",
+    "home_catalog": "Home catalog",
     "fonts": "Fonts",
+    "hero": "Hero",
+    "login": "Login",
+    "order": "Order",
+    "register": "Register",
+    "reset_password": "Reset password",
     "footer": "Footer",
     "group": "Group",
     "header": "Header",
@@ -36,6 +47,13 @@
   "labels": {
     "alignment": "Alignment",
     "background": "Background",
+    "button_label": "Button label",
+    "button_link": "Button link",
+    "collection": "Collection",
+    "columns": "Columns",
+    "heading": "Heading",
+    "products_to_show": "Products to show",
+    "subheading": "Subheading",
     "foreground": "Foreground",
     "grid_gap": "Grid spacing",
     "grid_item_width": "Grid item width",
@@ -47,7 +65,10 @@
     "page_width": "Page width",
     "show_payment_icons": "Show payment icons",
     "text_style": "Text style",
-    "text": "Text"
+    "text": "Text",
+    "logo": "Logo",
+    "contact_page": "Contact page",
+    "faq_page": "FAQ page"
   },
   "options": {
     "alignment": {
@@ -71,6 +92,6 @@
       "title": "Title",
       "subtitle": "Subtitle",
       "normal": "Normal text"
-    },
+    }
   }
 }

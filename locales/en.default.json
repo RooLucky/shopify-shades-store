@@ -13,18 +13,147 @@
     "comment_form_submit": "Post",
     "comment_form_title": "Add a comment"
   },
+  "footer": {
+    "tagline": "Premium performance eyewear for cyclists, runners, and outdoor athletes. UV400 protection meets uncompromising style.",
+    "shop": "Shop",
+    "all_products": "All products",
+    "categories": "Categories",
+    "cycling": "Cycling",
+    "polarized": "Polarized",
+    "photochromic": "Photochromic",
+    "prescription": "Prescription",
+    "customer_service": "Customer service",
+    "my_account": "My account",
+    "cart": "Cart",
+    "contact_us": "Contact us",
+    "faq": "FAQ",
+    "all_rights_reserved": "All rights reserved."
+  },
   "cart": {
     "checkout": "Checkout",
     "title": "Cart",
-    "update": "Update",
-    "remove": "Remove"
+    "update": "Update cart",
+    "remove": "Remove",
+    "empty": "Your cart is empty.",
+    "continue_shopping": "Continue shopping",
+    "product": "Product",
+    "quantity_label": "Quantity",
+    "price": "Price",
+    "subtotal": "Subtotal",
+    "login_to_checkout": "Please sign in or create an account to checkout.",
+    "qty": "Qty",
+    "view_cart": "View cart",
+    "sign_in_to_checkout": "Sign in to checkout"
   },
   "customers": {
     "login": {
       "email": "Email",
       "password": "Password",
       "submit": "Sign in",
-      "title": "Login"
+      "title": "Login",
+      "create_account": "Create account"
+    },
+    "recover": {
+      "title": "Forgot your password?",
+      "email": "Email",
+      "submit": "Send reset link",
+      "success": "We've sent you an email with a link to reset your password."
+    },
+    "register": {
+      "title": "Create account",
+      "first_name": "First name",
+      "last_name": "Last name",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Create account",
+      "sign_in": "Already have an account? Sign in"
+    },
+    "account": {
+      "title": "Account",
+      "orders": "Order history",
+      "order": "Order",
+      "date": "Date",
+      "payment_status": "Payment status",
+      "fulfillment_status": "Fulfillment status",
+      "total": "Total",
+      "no_orders": "You haven't placed any orders yet.",
+      "view_addresses": "Addresses ({{ count }})",
+      "log_out": "Log out"
+    },
+    "order": {
+      "title": "Order {{ name }}",
+      "product": "Product",
+      "quantity": "Quantity",
+      "price": "Price",
+      "total": "Total",
+      "subtotal": "Subtotal",
+      "shipping": "Shipping",
+      "tax": "Tax",
+      "billing_address": "Billing address",
+      "shipping_address": "Shipping address"
+    },
+    "addresses": {
+      "title": "Addresses",
+      "default": "Default address",
+      "no_addresses": "You haven't saved any addresses yet.",
+      "add": "Add a new address",
+      "delete": "Delete",
+      "first_name": "First name",
+      "last_name": "Last name",
+      "address1": "Address",
+      "address2": "Apartment, suite, etc.",
+      "city": "City",
+      "country": "Country/region",
+      "province": "Province/state",
+      "zip": "Postal/ZIP code",
+      "phone": "Phone",
+      "set_default": "Set as default address",
+      "save": "Save address",
+      "back_to_account": "Back to account"
+    },
+    "reset_password": {
+      "title": "Reset your password",
+      "password": "New password",
+      "password_confirm": "Confirm new password",
+      "submit": "Reset password"
+    },
+    "activate_account": {
+      "title": "Activate your account",
+      "password": "Password",
+      "password_confirm": "Confirm password",
+      "submit": "Activate account",
+      "decline": "Decline invitation"
+    }
+  },
+  "collection": {
+    "banner_heading": "Performance eyewear for every adventure",
+    "banner_text": "From simple walks to intense adventures, our sunglasses are built to keep up. UV400 protection, anti-slip grip, and ultra-lightweight frames designed for athletes who push their limits.",
+    "filter": "Filter",
+    "sort_by": "Sort by",
+    "apply_filters": "Apply filters",
+    "sort_options": {
+      "manual": "Featured",
+      "best-selling": "Best selling",
+      "title-ascending": "A-Z",
+      "title-descending": "Z-A",
+      "price-ascending": "Price, low to high",
+      "price-descending": "Price, high to low",
+      "created-ascending": "Date, old to new",
+      "created-descending": "Date, new to old"
+    }
+  },
+  "products": {
+    "add_to_cart": "Add to cart",
+    "sold_out": "Sold out",
+    "sale": "Sale",
+    "variant": "Style",
+    "quantity": "Quantity"
+  },
+  "sections": {
+    "featured_collection": {
+      "empty": "Select a collection to show its products here.",
+      "view_all": "View all",
+      "polarized": "Polarized"
     }
   },
   "collections": {
@@ -42,9 +171,24 @@
     "password": "Password",
     "enter": "Enter"
   },
+  "header": {
+    "home": "Home",
+    "shop_all": "Shop all",
+    "account": "Account",
+    "sign_in": "Sign in",
+    "main_menu": "Main menu",
+    "filter_category": "Filter by category",
+    "all_categories": "All categories",
+    "categories": {
+      "polarized": "Polarized",
+      "photochromic": "Photochromic",
+      "prescription": "Prescription",
+      "cycling": "Cycling"
+    }
+  },
   "search": {
     "title": "Search",
-    "placeholder": "Search articles, pages, or products",
+    "placeholder": "Search products...",
     "submit": "Search",
     "no_results_html": "No results found for {{ terms }}",
     "results_for_html": "{{ count }} results found for {{ terms }}"

@@ -1,0 +1,28 @@
+{% comment %}
+  This section is used in the customers/activate_account template to render
+  the page a customer reaches from an account invitation email.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/customers-activate-account
+{% endcomment %}
+
+<h1>{{ 'customers.activate_account.title' | t }}</h1>
+
+{% form 'activate_customer_password' %}
+  {{ form.errors | default_errors }}
+
+  <label for="activate-password">{{ 'customers.activate_account.password' | t }}</label>
+  <input type="password" id="activate-password" name="customer[password]" autocomplete="new-password" required>
+
+  <label for="activate-password-confirm">{{ 'customers.activate_account.password_confirm' | t }}</label>
+  <input type="password" id="activate-password-confirm" name="customer[password_confirmation]" autocomplete="new-password" required>
+
+  <input type="submit" value="{{ 'customers.activate_account.submit' | t }}">
+  <input type="submit" name="decline" value="{{ 'customers.activate_account.decline' | t }}">
+{% endform %}
+
+{% schema %}
+{
+  "name": "t:general.activate_account",
+  "settings": []
+}
+{% endschema %}

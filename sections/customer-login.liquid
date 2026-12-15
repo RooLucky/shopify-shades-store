@@ -1,0 +1,46 @@
+{% comment %}
+  This section is used in the customers/login template to render the
+  /account/login page: the sign in form and the password recovery form.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/customers-login
+{% endcomment %}
+
+<h1>{{ 'customers.login.title' | t }}</h1>
+
+{% form 'customer_login' %}
+  {{ form.errors | default_errors }}
+
+  <label for="login-email">{{ 'customers.login.email' | t }}</label>
+  <input type="email" id="login-email" name="customer[email]" autocomplete="email" required>
+
+  <label for="login-password">{{ 'customers.login.password' | t }}</label>
+  <input type="password" id="login-password" name="customer[password]" autocomplete="current-password" required>
+
+  <input type="submit" value="{{ 'customers.login.submit' | t }}">
+{% endform %}
+
+<p>{{ 'customers.login.create_account' | t | customer_register_link }}</p>
+
+<details>
+  <summary>{{ 'customers.recover.title' | t }}</summary>
+
+  {% form 'recover_customer_password' %}
+    {{ form.errors | default_errors }}
+
+    {% if form.posted_successfully? %}
+      <p>{{ 'customers.recover.success' | t }}</p>
+    {% endif %}
+
+    <label for="recover-email">{{ 'customers.recover.email' | t }}</label>
+    <input type="email" id="recover-email" name="email" autocomplete="email" required>
+
+    <input type="submit" value="{{ 'customers.recover.submit' | t }}">
+  {% endform %}
+</details>
+
+{% schema %}
+{
+  "name": "t:general.login",
+  "settings": []
+}
+{% endschema %}

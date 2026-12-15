@@ -1,0 +1,55 @@
+{% comment %}
+  This section is used in the customers/order template to render the
+  details page of a single order at /account/orders/<id>.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/customers-order
+{% endcomment %}
+
+<h1>{{ 'customers.order.title' | t: name: order.name }}</h1>
+
+<p>{{ order.created_at | date: format: 'date_at_time' }}</p>
+
+<table>
+  <tr>
+    <th>{{ 'customers.order.product' | t }}</th>
+    <th>{{ 'customers.order.quantity' | t }}</th>
+    <th>{{ 'customers.order.price' | t }}</th>
+    <th>{{ 'customers.order.total' | t }}</th>
+  </tr>
+  {% for line_item in order.line_items %}
+    <tr>
+      <td>
+        {% if line_item.product.url %}
+          {{ line_item.title | link_to: line_item.product.url }}
+        {% else %}
+          {{ line_item.title }}
+        {% endif %}
+      </td>
+      <td>{{ line_item.quantity }}</td>
+      <td>{{ line_item.final_price | money }}</td>
+      <td>{{ line_item.final_line_price | money }}</td>
+    </tr>
+  {% endfor %}
+</table>
+
+<p>{{ 'customers.order.subtotal' | t }}: {{ order.line_items_subtotal_price | money }}</p>
+{% for shipping_method in order.shipping_methods %}
+  <p>{{ 'customers.order.shipping' | t }} ({{ shipping_method.title }}): {{ shipping_method.price | money }}</p>
+{% endfor %}
+{% for tax_line in order.tax_lines %}
+  <p>{{ 'customers.order.tax' | t }} ({{ tax_line.title }}): {{ tax_line.price | money }}</p>
+{% endfor %}
+<p>{{ 'customers.order.total' | t }}: {{ order.total_price | money_with_currency }}</p>
+
+<h2>{{ 'customers.order.billing_address' | t }}</h2>
+{{ order.billing_address | format_address }}
+
+<h2>{{ 'customers.order.shipping_address' | t }}</h2>
+{{ order.shipping_address | format_address }}
+
+{% schema %}
+{
+  "name": "t:general.order",
+  "settings": []
+}
+{% endschema %}

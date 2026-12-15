@@ -1,0 +1,151 @@
+{% comment %}
+  Renders a grid of products from a merchant-selected collection on the
+  home page or any other page.
+{% endcomment %}
+
+<div class="featured-collection" style="--columns: {{ section.settings.columns }}">
+  <h2>{{ section.settings.heading }}</h2>
+
+  <div class="featured-collection__grid">
+    {% assign featured = section.settings.collection | default: collections.all %}
+    {% for product in featured.products limit: section.settings.products_to_show %}
+      <a class="featured-collection__card" href="{{ product.url }}">
+        <div class="featured-collection__media">
+          {% if product.tags contains 'Polarized' %}
+            <span class="featured-collection__badge">{{ 'sections.featured_collection.polarized' | t }}</span>
+          {% endif %}
+          {% if product.featured_image %}
+            {% render 'image', image: product.featured_image %}
+          {% else %}
+            {{ 'product-1' | placeholder_svg_tag: 'featured-collection__placeholder' }}
+          {% endif %}
+        </div>
+        <p class="featured-collection__title">{{ product.title }}</p>
+        <p class="featured-collection__price">{{ product.price | money }}</p>
+      </a>
+    {% else %}
+      <p>{{ 'sections.featured_collection.empty' | t }}</p>
+    {% endfor %}
+  </div>
+
+  {% if section.settings.collection %}
+    <p>{{ 'sections.featured_collection.view_all' | t | link_to: section.settings.collection.url }}</p>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .featured-collection {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 48px 24px;
+  }
+
+  .featured-collection__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), 1fr);
+    gap: 1.5rem;
+  }
+
+  .featured-collection__card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: inherit;
+    text-align: center;
+  }
+
+  .featured-collection__media {
+    position: relative;
+    aspect-ratio: 5 / 4;
+    overflow: hidden;
+  }
+
+  .featured-collection__media .image,
+  .featured-collection__media .image > img,
+  .featured-collection__placeholder {
+    width: 100%;
+    height: 100%;
+  }
+
+  .featured-collection__media .image > img {
+    object-fit: contain;
+  }
+
+  .featured-collection__placeholder {
+    background-color: rgb(246, 246, 247);
+  }
+
+  .featured-collection__title {
+    margin: 0;
+  }
+
+  .featured-collection__price {
+    margin: 0;
+    color: rgb(92, 95, 98);
+  }
+
+  .featured-collection__badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 1;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background-color: rgb(29, 78, 216);
+    color: rgb(255, 255, 255);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 749px) {
+    .featured-collection__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.featured_collection",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Featured products"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "t:labels.collection"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "t:labels.products_to_show",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "t:labels.columns",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.featured_collection"
+    }
+  ]
+}
+{% endschema %}

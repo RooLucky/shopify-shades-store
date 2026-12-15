@@ -1,0 +1,347 @@
+{% comment %}
+  Homepage catalog: category filter pills → sticky category header → product grid.
+  Defaults to Cycling. Switches categories via JS (no page reload).
+{% endcomment %}
+
+{% liquid
+  assign categories = 'cycling,polarized,photochromic,prescription' | split: ','
+  assign labels = 'Cycling,Polarized,Photochromic,Prescription' | split: ','
+  assign default_cat = 'cycling'
+%}
+
+<div class="home-catalog">
+  <div class="home-catalog__toolbar">
+    <div class="home-catalog__filters">
+      {% for cat in categories %}
+        <button
+          class="home-catalog__pill{% if cat == default_cat %} home-catalog__pill--active{% endif %}"
+          data-catalog-filter="{{ cat }}"
+          type="button"
+        >
+          {{ labels[forloop.index0] }}
+        </button>
+      {% endfor %}
+    </div>
+
+    <nav class="home-catalog__nav">
+      <a href="{{ routes.root_url }}" class="home-catalog__nav-link home-catalog__nav-link--active">
+        {{ 'header.home' | t }}
+      </a>
+      <a href="{{ routes.all_products_collection_url }}" class="home-catalog__nav-link">
+        {{ 'header.shop_all' | t }}
+      </a>
+    </nav>
+  </div>
+
+  {% for cat in categories %}
+    {% assign col = collections[cat] %}
+    <div
+      class="home-catalog__panel{% if cat == default_cat %} home-catalog__panel--active{% endif %}"
+      data-catalog-panel="{{ cat }}"
+    >
+      <div class="home-catalog__sticky-header">
+        <h2 class="home-catalog__cat-title">{{ labels[forloop.index0] }}</h2>
+        {% if col %}
+          <a href="{{ col.url }}" class="home-catalog__view-all-badge">
+            <span>{{ 'sections.featured_collection.view_all' | t }}</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </a>
+        {% endif %}
+      </div>
+
+      <div class="home-catalog__grid">
+        {% if col %}
+          {% for product in col.products limit: 12 %}
+            <a href="{{ product.url }}" class="home-catalog__card">
+              <div class="home-catalog__media">
+                {% if product.featured_image %}
+                  {% render 'image', image: product.featured_image, width: 400 %}
+                {% else %}
+                  {{ 'product-1' | placeholder_svg_tag: 'home-catalog__placeholder' }}
+                {% endif %}
+                {% if product.tags contains 'Polarized' %}
+                  <span class="home-catalog__badge home-catalog__badge--polarized">POLARIZED</span>
+                {% endif %}
+              </div>
+              <h3 class="home-catalog__name">{{ product.title }}</h3>
+              <p class="home-catalog__price">
+                {{ product.price | money }}
+                {% if product.compare_at_price > product.price %}
+                  <s class="home-catalog__compare">{{ product.compare_at_price | money }}</s>
+                {% endif %}
+              </p>
+            </a>
+          {% endfor %}
+        {% else %}
+          <p class="home-catalog__empty">{{ 'sections.featured_collection.empty' | t }}</p>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+{% stylesheet %}
+  .home-catalog {
+    max-width: 90;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ── Toolbar: pills left, nav right ── */
+  .home-catalog__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.5rem 0 1.25rem;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+  }
+
+  /* ── Filter pills ── */
+  .home-catalog__filters {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  /* ── Nav tabs ── */
+  .home-catalog__nav {
+    display: flex;
+    gap: 0.25rem;
+    flex-shrink: 0;
+  }
+  .home-catalog__nav-link {
+    padding: 0.5rem 1rem;
+    text-decoration: none;
+    color: var(--color-foreground);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: border-color 0.2s;
+  }
+  .home-catalog__nav-link:hover {
+    border-bottom-color: var(--color-foreground);
+  }
+  .home-catalog__nav-link--active {
+    border-bottom-color: var(--color-foreground);
+    font-weight: 600;
+  }
+  .home-catalog__filters::-webkit-scrollbar { display: none; }
+
+  .home-catalog__pill {
+    padding: 0.5rem 1.25rem;
+    border: 1px solid rgba(0,0,0,0.12);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    color: var(--color-foreground);
+    transition: all 0.2s;
+  }
+  .home-catalog__pill:hover {
+    border-color: var(--color-foreground);
+  }
+  .home-catalog__pill--active {
+    background: var(--color-foreground);
+    color: #fff;
+    border-color: var(--color-foreground);
+  }
+
+  /* ── Category panels ── */
+  .home-catalog__panel {
+    display: none;
+  }
+  .home-catalog__panel--active {
+    display: block;
+  }
+
+  /* ── Sticky category header ── */
+  .home-catalog__sticky-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+  }
+  .home-catalog__cat-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .home-catalog__view-all-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.375rem 0.875rem;
+    border: 1px solid rgba(0,0,0,0.12);
+    border-radius: 999px;
+    background: #fff;
+    text-decoration: none;
+    color: var(--color-foreground);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .home-catalog__view-all-badge:hover {
+    background: var(--color-foreground);
+    color: #fff;
+    border-color: var(--color-foreground);
+  }
+  .home-catalog__view-all-badge svg {
+    flex-shrink: 0;
+    transition: transform 0.2s;
+  }
+  .home-catalog__view-all-badge:hover svg {
+    transform: translateX(2px);
+  }
+
+  /* ── Product grid ── */
+  .home-catalog__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    padding: 1.5rem 0 3rem;
+  }
+
+  .home-catalog__card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: inherit;
+    text-align: center;
+    padding: 0.75rem;
+    border-radius: 8px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .home-catalog__card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  }
+
+  .home-catalog__media {
+    position: relative;
+    aspect-ratio: 5 / 4;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #fafafa;
+  }
+  .home-catalog__media .image,
+  .home-catalog__media .image > img {
+    width: 100%;
+    height: 100%;
+  }
+  .home-catalog__media .image > img {
+    object-fit: contain;
+    transition: transform 0.35s ease;
+  }
+  .home-catalog__card:hover .home-catalog__media .image > img {
+    transform: scale(1.08);
+  }
+  .home-catalog__placeholder {
+    width: 100%;
+    height: 100%;
+    fill: #e0e0e0;
+  }
+
+  .home-catalog__badge {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 3px;
+    font-size: 0.625rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    z-index: 1;
+  }
+  .home-catalog__badge--polarized {
+    background: #2563eb;
+    color: #fff;
+  }
+
+  .home-catalog__name {
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin: 0;
+    transition: color 0.2s;
+  }
+  .home-catalog__card:hover .home-catalog__name {
+    color: #c0392b;
+  }
+  .home-catalog__price {
+    font-size: 0.8125rem;
+    color: rgb(92, 95, 98);
+    margin: 0;
+  }
+  .home-catalog__compare {
+    color: #999;
+    margin-left: 0.25rem;
+    font-size: 0.75rem;
+  }
+  .home-catalog__empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: rgb(92, 95, 98);
+    padding: 2rem;
+  }
+
+  @media (max-width: 1024px) {
+    .home-catalog__grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 768px) {
+    .home-catalog__grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .home-catalog__grid { grid-template-columns: 1fr; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function() {
+    var pills = document.querySelectorAll('[data-catalog-filter]');
+    var panels = document.querySelectorAll('[data-catalog-panel]');
+
+    pills.forEach(function(pill) {
+      pill.addEventListener('click', function() {
+        var cat = this.getAttribute('data-catalog-filter');
+
+        pills.forEach(function(p) { p.classList.remove('home-catalog__pill--active'); });
+        this.classList.add('home-catalog__pill--active');
+
+        panels.forEach(function(panel) {
+          if (panel.getAttribute('data-catalog-panel') === cat) {
+            panel.classList.add('home-catalog__panel--active');
+          } else {
+            panel.classList.remove('home-catalog__panel--active');
+          }
+        });
+      });
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:general.home_catalog",
+  "settings": [],
+  "presets": [
+    {
+      "name": "t:general.home_catalog"
+    }
+  ]
+}
+{% endschema %}
