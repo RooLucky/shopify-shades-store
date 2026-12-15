@@ -1,45 +1,205 @@
 {% comment %}
-  This section is used in the customers/account template to render the
-  /account page: the customer's details and order history.
-
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/customers-account
+  Customer account page — profile overview and order history with tracking.
 {% endcomment %}
 
-<h1>{{ 'customers.account.title' | t }}</h1>
+<div class="account">
+  <div class="account__header">
+    <div class="account__welcome">
+      <h1>{{ 'customers.account.title' | t }}</h1>
+      <p class="account__greeting">{{ 'customers.account.greeting' | t: name: customer.first_name }}</p>
+    </div>
+    <div class="account__actions">
+      <a href="{{ routes.account_addresses_url }}" class="account__btn account__btn--outline">
+        {{ 'customers.account.view_addresses' | t }}
+      </a>
+      {{ 'customers.account.log_out' | t | customer_logout_link }}
+    </div>
+  </div>
 
-<p>{{ customer.name }}</p>
-<p>{{ customer.email }}</p>
-<p>{{ 'customers.account.view_addresses' | t: count: customer.addresses_count | link_to: routes.account_addresses_url }}</p>
-<p>{{ 'customers.account.log_out' | t | customer_logout_link }}</p>
+  <div class="account__info">
+    <div class="account__info-card">
+      <h3>{{ 'customers.account.details' | t }}</h3>
+      <p class="account__email">{{ customer.email }}</p>
+      {% if customer.default_address %}
+        <p class="account__address">{{ customer.default_address | format_address }}</p>
+      {% endif %}
+    </div>
+    <div class="account__info-card">
+      <h3>{{ 'customers.account.stats' | t }}</h3>
+      <div class="account__stat">
+        <span class="account__stat-value">{{ customer.orders_count }}</span>
+        <span class="account__stat-label">{{ 'customers.account.total_orders' | t }}</span>
+      </div>
+      <div class="account__stat">
+        <span class="account__stat-value">{{ customer.total_spent | money }}</span>
+        <span class="account__stat-label">{{ 'customers.account.total_spent' | t }}</span>
+      </div>
+    </div>
+  </div>
 
-<h2>{{ 'customers.account.orders' | t }}</h2>
+  <h2 class="account__orders-title">{{ 'customers.account.orders' | t }}</h2>
 
-{% paginate customer.orders by 20 %}
-  <table>
-    <tr>
-      <th>{{ 'customers.account.order' | t }}</th>
-      <th>{{ 'customers.account.date' | t }}</th>
-      <th>{{ 'customers.account.payment_status' | t }}</th>
-      <th>{{ 'customers.account.fulfillment_status' | t }}</th>
-      <th>{{ 'customers.account.total' | t }}</th>
-    </tr>
-    {% for order in customer.orders %}
-      <tr>
-        <td>{{ order.name | link_to: order.customer_url }}</td>
-        <td>{{ order.created_at | date: format: 'abbreviated_date' }}</td>
-        <td>{{ order.financial_status_label }}</td>
-        <td>{{ order.fulfillment_status_label }}</td>
-        <td>{{ order.total_price | money_with_currency }}</td>
-      </tr>
+  {% paginate customer.orders by 10 %}
+    {% if customer.orders.size > 0 %}
+      <div class="account__orders">
+        {% for order in customer.orders %}
+          <div class="account__order-card">
+            <div class="account__order-header">
+              <div>
+                <a href="{{ order.customer_url }}" class="account__order-name">{{ order.name }}</a>
+                <span class="account__order-date">{{ order.created_at | date: format: 'abbreviated_date' }}</span>
+              </div>
+              <div class="account__order-badges">
+                <span class="account__badge account__badge--{{ order.financial_status }}">
+                  {{ order.financial_status_label }}
+                </span>
+                <span class="account__badge account__badge--fulfillment-{{ order.fulfillment_status }}">
+                  {{ order.fulfillment_status_label }}
+                </span>
+              </div>
+            </div>
+
+            <div class="account__order-items">
+              {% for line_item in order.line_items %}
+                <div class="account__order-item">
+                  {% if line_item.image %}
+                    <img src="{{ line_item.image | image_url: width: 100 }}" alt="{{ line_item.title | escape }}" width="50" height="50" loading="lazy">
+                  {% else %}
+                    <div class="account__order-item-placeholder"></div>
+                  {% endif %}
+                  <div class="account__order-item-info">
+                    <span class="account__order-item-title">{{ line_item.title }}</span>
+                    <span class="account__order-item-qty">{{ 'customers.account.qty' | t }}: {{ line_item.quantity }}</span>
+                  </div>
+                  <span class="account__order-item-price">{{ line_item.final_line_price | money }}</span>
+                </div>
+              {% endfor %}
+            </div>
+
+            <div class="account__order-footer">
+              <span class="account__order-total">{{ 'customers.account.order_total' | t }}: {{ order.total_price | money_with_currency }}</span>
+              <a href="{{ order.customer_url }}" class="account__order-link">{{ 'customers.account.view_order' | t }} &rarr;</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if paginate.pages > 1 %}
+        <div class="account__pagination">
+          {{ paginate | default_pagination }}
+        </div>
+      {% endif %}
     {% else %}
-      <tr>
-        <td colspan="5">{{ 'customers.account.no_orders' | t }}</td>
-      </tr>
-    {% endfor %}
-  </table>
+      <div class="account__empty">
+        <p>{{ 'customers.account.no_orders' | t }}</p>
+        <a href="{{ routes.all_products_collection_url }}" class="account__btn">{{ 'customers.account.start_shopping' | t }}</a>
+      </div>
+    {% endif %}
+  {% endpaginate %}
+</div>
 
-  {{ paginate | default_pagination }}
-{% endpaginate %}
+{% stylesheet %}
+  .account { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+  .account__header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;
+    padding-bottom: 1.5rem; border-bottom: 1px solid rgba(0,0,0,0.08);
+  }
+  .account__header h1 { font-size: 1.5rem; margin: 0; }
+  .account__greeting { color: rgb(92,95,98); font-size: 0.875rem; margin-top: 0.25rem; }
+  .account__actions { display: flex; gap: 0.75rem; align-items: center; }
+  .account__btn {
+    display: inline-block; padding: 0.5rem 1.25rem; background: var(--color-foreground);
+    color: #fff; border: none; border-radius: 6px; text-decoration: none;
+    font-size: 0.8125rem; font-weight: 500; transition: opacity 0.2s;
+  }
+  .account__btn:hover { opacity: 0.85; }
+  .account__btn--outline {
+    background: transparent; color: var(--color-foreground);
+    border: 1px solid rgba(0,0,0,0.15);
+  }
+  .account__btn--outline:hover { background: rgba(0,0,0,0.04); }
+  .account a[href*="logout"] {
+    font-size: 0.8125rem; color: rgb(92,95,98); text-decoration: none; transition: color 0.2s;
+  }
+  .account a[href*="logout"]:hover { color: #e53e3e; }
+  .account__info { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; }
+  .account__info-card {
+    padding: 1.25rem; background: #fafafa; border-radius: 8px;
+    border: 1px solid rgba(0,0,0,0.06);
+  }
+  .account__info-card h3 {
+    font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;
+    color: rgb(92,95,98); margin: 0 0 0.75rem;
+  }
+  .account__email { font-weight: 500; margin: 0 0 0.5rem; }
+  .account__address { font-size: 0.8125rem; color: rgb(92,95,98); line-height: 1.5; }
+  .account__stat { display: inline-flex; flex-direction: column; margin-right: 2rem; }
+  .account__stat-value { font-size: 1.5rem; font-weight: 700; }
+  .account__stat-label { font-size: 0.75rem; color: rgb(92,95,98); }
+  .account__orders-title { font-size: 1.125rem; margin-bottom: 1rem; }
+  .account__order-card {
+    border: 1px solid rgba(0,0,0,0.08); border-radius: 8px; margin-bottom: 1rem;
+    overflow: hidden; transition: box-shadow 0.2s;
+  }
+  .account__order-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .account__order-header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 0.5rem; padding: 1rem 1.25rem;
+    background: #fafafa; border-bottom: 1px solid rgba(0,0,0,0.06);
+  }
+  .account__order-name {
+    font-weight: 600; text-decoration: none; color: var(--color-foreground); margin-right: 0.75rem;
+  }
+  .account__order-name:hover { text-decoration: underline; }
+  .account__order-date { font-size: 0.8125rem; color: rgb(92,95,98); }
+  .account__order-badges { display: flex; gap: 0.5rem; }
+  .account__badge {
+    display: inline-block; padding: 0.2rem 0.625rem; border-radius: 100px;
+    font-size: 0.6875rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.03em; background: rgba(0,0,0,0.06); color: rgb(92,95,98);
+  }
+  .account__badge--paid { background: #dcfce7; color: #166534; }
+  .account__badge--pending { background: #fef9c3; color: #854d0e; }
+  .account__badge--refunded,
+  .account__badge--partially_refunded { background: #fce7f3; color: #9d174d; }
+  .account__badge--fulfillment-fulfilled { background: #dbeafe; color: #1e40af; }
+  .account__badge--fulfillment-partial { background: #fef9c3; color: #854d0e; }
+  .account__order-items { padding: 0.75rem 1.25rem; }
+  .account__order-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0; }
+  .account__order-item + .account__order-item { border-top: 1px solid rgba(0,0,0,0.04); }
+  .account__order-item img,
+  .account__order-item-placeholder {
+    width: 50px; height: 50px; object-fit: contain; border-radius: 4px;
+    background: #f5f5f5; flex-shrink: 0;
+  }
+  .account__order-item-info { flex: 1; min-width: 0; }
+  .account__order-item-title {
+    display: block; font-size: 0.8125rem; font-weight: 500;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .account__order-item-qty { font-size: 0.75rem; color: rgb(92,95,98); }
+  .account__order-item-price { font-size: 0.8125rem; font-weight: 600; flex-shrink: 0; }
+  .account__order-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.75rem 1.25rem; border-top: 1px solid rgba(0,0,0,0.06); background: #fafafa;
+  }
+  .account__order-total { font-weight: 600; font-size: 0.875rem; }
+  .account__order-link {
+    font-size: 0.8125rem; font-weight: 500; color: var(--color-foreground);
+    text-decoration: none; transition: opacity 0.2s;
+  }
+  .account__order-link:hover { opacity: 0.7; }
+  .account__pagination { text-align: center; margin: 1.5rem 0; }
+  .account__empty { text-align: center; padding: 3rem 1rem; color: rgb(92,95,98); }
+  .account__empty p { margin-bottom: 1rem; }
+  @media (max-width: 600px) {
+    .account__info { grid-template-columns: 1fr; }
+    .account__header { flex-direction: column; gap: 0.75rem; }
+    .account { margin: 1rem auto; }
+    .account__table { font-size: 0.8125rem; }
+  }
+{% endstylesheet %}
 
 {% schema %}
 {

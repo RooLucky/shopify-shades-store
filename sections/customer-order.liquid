@@ -1,51 +1,176 @@
 {% comment %}
-  This section is used in the customers/order template to render the
-  details page of a single order at /account/orders/<id>.
-
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/customers-order
+  Customer order detail page — line items, fulfillment, payment, addresses.
 {% endcomment %}
 
-<h1>{{ 'customers.order.title' | t: name: order.name }}</h1>
+<div class="order-detail">
+  <div class="order-detail__header">
+    <div>
+      <a href="{{ routes.account_url }}" class="order-detail__back">&larr; {{ 'customers.account.title' | t }}</a>
+      <h1>{{ 'customers.order.title' | t: name: order.name }}</h1>
+      <p class="order-detail__date">{{ order.created_at | date: format: 'date_at_time' }}</p>
+    </div>
+    <div class="order-detail__badges">
+      <span class="order-detail__badge order-detail__badge--{{ order.financial_status }}">
+        {{ order.financial_status_label }}
+      </span>
+      <span class="order-detail__badge order-detail__badge--fulfillment-{{ order.fulfillment_status }}">
+        {{ order.fulfillment_status_label }}
+      </span>
+    </div>
+  </div>
 
-<p>{{ order.created_at | date: format: 'date_at_time' }}</p>
-
-<table>
-  <tr>
-    <th>{{ 'customers.order.product' | t }}</th>
-    <th>{{ 'customers.order.quantity' | t }}</th>
-    <th>{{ 'customers.order.price' | t }}</th>
-    <th>{{ 'customers.order.total' | t }}</th>
-  </tr>
-  {% for line_item in order.line_items %}
-    <tr>
-      <td>
-        {% if line_item.product.url %}
-          {{ line_item.title | link_to: line_item.product.url }}
+  <div class="order-detail__items">
+    <h2>{{ 'customers.order.items' | t }}</h2>
+    {% for line_item in order.line_items %}
+      <div class="order-detail__item">
+        {% if line_item.image %}
+          <img src="{{ line_item.image | image_url: width: 200 }}" alt="{{ line_item.title | escape }}" width="80" height="80" loading="lazy">
         {% else %}
-          {{ line_item.title }}
+          <div class="order-detail__item-placeholder"></div>
         {% endif %}
-      </td>
-      <td>{{ line_item.quantity }}</td>
-      <td>{{ line_item.final_price | money }}</td>
-      <td>{{ line_item.final_line_price | money }}</td>
-    </tr>
-  {% endfor %}
-</table>
+        <div class="order-detail__item-info">
+          {% if line_item.product.url %}
+            <a href="{{ line_item.product.url }}" class="order-detail__item-title">{{ line_item.title }}</a>
+          {% else %}
+            <span class="order-detail__item-title">{{ line_item.title }}</span>
+          {% endif %}
+          {% if line_item.variant.title != 'Default Title' %}
+            <span class="order-detail__item-variant">{{ line_item.variant.title }}</span>
+          {% endif %}
+          <span class="order-detail__item-qty">{{ 'customers.order.quantity' | t }}: {{ line_item.quantity }}</span>
+        </div>
+        <div class="order-detail__item-prices">
+          <span class="order-detail__item-line-price">{{ line_item.final_line_price | money }}</span>
+          {% if line_item.quantity > 1 %}
+            <span class="order-detail__item-unit-price">{{ line_item.final_price | money }} {{ 'customers.order.each' | t }}</span>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
 
-<p>{{ 'customers.order.subtotal' | t }}: {{ order.line_items_subtotal_price | money }}</p>
-{% for shipping_method in order.shipping_methods %}
-  <p>{{ 'customers.order.shipping' | t }} ({{ shipping_method.title }}): {{ shipping_method.price | money }}</p>
-{% endfor %}
-{% for tax_line in order.tax_lines %}
-  <p>{{ 'customers.order.tax' | t }} ({{ tax_line.title }}): {{ tax_line.price | money }}</p>
-{% endfor %}
-<p>{{ 'customers.order.total' | t }}: {{ order.total_price | money_with_currency }}</p>
+  <div class="order-detail__summary">
+    <div class="order-detail__summary-row">
+      <span>{{ 'customers.order.subtotal' | t }}</span>
+      <span>{{ order.line_items_subtotal_price | money }}</span>
+    </div>
+    {% for shipping_method in order.shipping_methods %}
+      <div class="order-detail__summary-row">
+        <span>{{ 'customers.order.shipping' | t }} ({{ shipping_method.title }})</span>
+        <span>{{ shipping_method.price | money }}</span>
+      </div>
+    {% endfor %}
+    {% for tax_line in order.tax_lines %}
+      <div class="order-detail__summary-row">
+        <span>{{ 'customers.order.tax' | t }} ({{ tax_line.title }})</span>
+        <span>{{ tax_line.price | money }}</span>
+      </div>
+    {% endfor %}
+    {% for discount_application in order.discount_applications %}
+      <div class="order-detail__summary-row order-detail__summary-row--discount">
+        <span>{{ 'customers.order.discount' | t }} ({{ discount_application.title }})</span>
+        <span>-{{ discount_application.total_allocated_amount | money }}</span>
+      </div>
+    {% endfor %}
+    <div class="order-detail__summary-row order-detail__summary-row--total">
+      <span>{{ 'customers.order.total' | t }}</span>
+      <span>{{ order.total_price | money_with_currency }}</span>
+    </div>
+  </div>
 
-<h2>{{ 'customers.order.billing_address' | t }}</h2>
-{{ order.billing_address | format_address }}
+  <div class="order-detail__addresses">
+    {% if order.shipping_address %}
+      <div class="order-detail__address-card">
+        <h3>{{ 'customers.order.shipping_address' | t }}</h3>
+        {{ order.shipping_address | format_address }}
+      </div>
+    {% endif %}
+    {% if order.billing_address %}
+      <div class="order-detail__address-card">
+        <h3>{{ 'customers.order.billing_address' | t }}</h3>
+        {{ order.billing_address | format_address }}
+      </div>
+    {% endif %}
+  </div>
+</div>
 
-<h2>{{ 'customers.order.shipping_address' | t }}</h2>
-{{ order.shipping_address | format_address }}
+{% stylesheet %}
+  .order-detail { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+  .order-detail__back {
+    font-size: 0.8125rem; color: rgb(92,95,98); text-decoration: none; transition: color 0.2s;
+  }
+  .order-detail__back:hover { color: var(--color-foreground); }
+  .order-detail__header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;
+    padding-bottom: 1.5rem; border-bottom: 1px solid rgba(0,0,0,0.08);
+  }
+  .order-detail__header h1 { font-size: 1.5rem; margin: 0.25rem 0 0; }
+  .order-detail__date { color: rgb(92,95,98); font-size: 0.875rem; margin-top: 0.25rem; }
+  .order-detail__badges { display: flex; gap: 0.5rem; }
+  .order-detail__badge {
+    display: inline-block; padding: 0.2rem 0.625rem; border-radius: 100px;
+    font-size: 0.6875rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.03em; background: rgba(0,0,0,0.06); color: rgb(92,95,98);
+  }
+  .order-detail__badge--paid { background: #dcfce7; color: #166534; }
+  .order-detail__badge--pending { background: #fef9c3; color: #854d0e; }
+  .order-detail__badge--refunded,
+  .order-detail__badge--partially_refunded { background: #fce7f3; color: #9d174d; }
+  .order-detail__badge--fulfillment-fulfilled { background: #dbeafe; color: #1e40af; }
+  .order-detail__badge--fulfillment-partial { background: #fef9c3; color: #854d0e; }
+
+  .order-detail__items { margin-bottom: 1.5rem; }
+  .order-detail__items h2 { font-size: 1rem; margin-bottom: 0.75rem; }
+  .order-detail__item {
+    display: flex; align-items: center; gap: 1rem; padding: 0.75rem 0;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+  }
+  .order-detail__item img,
+  .order-detail__item-placeholder {
+    width: 80px; height: 80px; object-fit: contain; border-radius: 6px;
+    background: #f5f5f5; flex-shrink: 0;
+  }
+  .order-detail__item-info { flex: 1; min-width: 0; }
+  .order-detail__item-title {
+    display: block; font-weight: 500; text-decoration: none; color: var(--color-foreground);
+  }
+  a.order-detail__item-title:hover { text-decoration: underline; }
+  .order-detail__item-variant { display: block; font-size: 0.8125rem; color: rgb(92,95,98); }
+  .order-detail__item-qty { display: block; font-size: 0.8125rem; color: rgb(92,95,98); margin-top: 0.25rem; }
+  .order-detail__item-prices { text-align: right; flex-shrink: 0; }
+  .order-detail__item-line-price { display: block; font-weight: 600; }
+  .order-detail__item-unit-price { display: block; font-size: 0.75rem; color: rgb(92,95,98); }
+
+  .order-detail__summary {
+    background: #fafafa; border-radius: 8px; padding: 1rem 1.25rem;
+    border: 1px solid rgba(0,0,0,0.06); margin-bottom: 1.5rem;
+  }
+  .order-detail__summary-row {
+    display: flex; justify-content: space-between; padding: 0.375rem 0;
+    font-size: 0.875rem; color: rgb(92,95,98);
+  }
+  .order-detail__summary-row--discount { color: #166534; }
+  .order-detail__summary-row--total {
+    font-weight: 700; font-size: 1rem; color: var(--color-foreground);
+    border-top: 1px solid rgba(0,0,0,0.08); margin-top: 0.5rem; padding-top: 0.75rem;
+  }
+
+  .order-detail__addresses { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; }
+  .order-detail__address-card {
+    padding: 1.25rem; background: #fafafa; border-radius: 8px;
+    border: 1px solid rgba(0,0,0,0.06); font-size: 0.875rem; line-height: 1.6;
+  }
+  .order-detail__address-card h3 {
+    font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;
+    color: rgb(92,95,98); margin: 0 0 0.75rem;
+  }
+  @media (max-width: 600px) {
+    .order-detail__addresses { grid-template-columns: 1fr; }
+    .order-detail { margin: 1rem auto; padding: 0 0.75rem; }
+    .order-detail__table { font-size: 0.8125rem; }
+  }
+{% endstylesheet %}
 
 {% schema %}
 {

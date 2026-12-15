@@ -1,26 +1,71 @@
 {% comment %}
-  Product page — image gallery left, info + add-to-cart right.
+  Product page — image gallery left, info + add-to-cart right, trust signals.
 {% endcomment %}
 
 <div class="product-page">
   <div class="product-page__gallery">
-    {% for image in product.images %}
-      <div class="product-page__image {% if forloop.first %}product-page__image--main{% endif %}">
-        {% render 'image', image: image %}
+    {% if product.images.size > 0 %}
+      <div class="product-page__main-image">
+        <img
+          id="product-main-img"
+          src="{{ product.featured_image | image_url: width: 800 }}"
+          alt="{{ product.featured_image.alt | default: product.title | escape }}"
+          width="600"
+          height="450"
+          loading="eager"
+        >
+        {% if product.compare_at_price > product.price %}
+          <span class="product-page__sale-flag">{{ 'products.sale' | t }}</span>
+        {% endif %}
       </div>
-    {% endfor %}
+      {% if product.images.size > 1 %}
+        <div class="product-page__thumbs">
+          {% for image in product.images %}
+            <button
+              class="product-page__thumb {% if forloop.first %}product-page__thumb--active{% endif %}"
+              data-full-src="{{ image | image_url: width: 800 }}"
+              data-alt="{{ image.alt | default: product.title | escape }}"
+              type="button"
+            >
+              <img src="{{ image | image_url: width: 120 }}" alt="{{ image.alt | default: product.title | escape }}" width="60" height="60" loading="lazy">
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="product-page__main-image product-page__main-image--empty">
+        {{ 'product-1' | placeholder_svg_tag }}
+      </div>
+    {% endif %}
   </div>
 
   <div class="product-page__info">
+    {% if product.tags.size > 0 %}
+      <div class="product-page__badges">
+        {% for tag in product.tags %}
+          {% if tag == 'Polarized' %}
+            <span class="product-page__badge product-page__badge--polarized">{{ tag }}</span>
+          {% elsif tag == 'Photochromic' %}
+            <span class="product-page__badge product-page__badge--photo">{{ tag }}</span>
+          {% elsif tag == 'Prescription' %}
+            <span class="product-page__badge product-page__badge--rx">{{ tag }}</span>
+          {% elsif tag == 'Cycling' %}
+            <span class="product-page__badge product-page__badge--cycling">{{ tag }}</span>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
     <h1 class="product-page__title">{{ product.title }}</h1>
 
-    <p class="product-page__price">
-      {{ product.price | money }}
+    <div class="product-page__price-block">
+      <span class="product-page__price">{{ product.price | money }}</span>
       {% if product.compare_at_price > product.price %}
         <s class="product-page__compare">{{ product.compare_at_price | money }}</s>
-        <span class="product-page__sale-badge">{{ 'products.sale' | t }}</span>
+        {% assign discount = product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price %}
+        <span class="product-page__discount">-{{ discount }}%</span>
       {% endif %}
-    </p>
+    </div>
 
     {% if product.description != blank %}
       <div class="product-page__description">{{ product.description }}</div>
@@ -34,10 +79,7 @@
           <label for="variant-select">{{ 'products.variant' | t }}</label>
           <select name="id" id="variant-select" class="product-page__variant-select">
             {% for variant in product.variants %}
-              <option
-                value="{{ variant.id }}"
-                {% if variant == current_variant %}selected{% endif %}
-              >
+              <option value="{{ variant.id }}" {% if variant == current_variant %}selected{% endif %}>
                 {{ variant.title }} — {{ variant.price | money }}
               </option>
             {% endfor %}
@@ -47,154 +89,193 @@
         <input type="hidden" name="id" value="{{ current_variant.id }}">
       {% endif %}
 
-      <div class="product-page__quantity">
-        <label for="quantity">{{ 'products.quantity' | t }}</label>
-        <input type="number" id="quantity" name="quantity" min="1" value="1" class="product-page__quantity-input">
+      <div class="product-page__actions">
+        <div class="product-page__quantity">
+          <button type="button" class="product-page__qty-btn" data-qty-minus aria-label="Decrease">−</button>
+          <input type="number" id="quantity" name="quantity" min="1" value="1" class="product-page__quantity-input">
+          <button type="button" class="product-page__qty-btn" data-qty-plus aria-label="Increase">+</button>
+        </div>
+        <button type="submit" class="product-page__add-btn" {% unless current_variant.available %}disabled{% endunless %}>
+          {% if current_variant.available %}
+            {{ 'products.add_to_cart' | t }}
+          {% else %}
+            {{ 'products.sold_out' | t }}
+          {% endif %}
+        </button>
       </div>
-
-      <button type="submit" class="product-page__add-btn" {% unless current_variant.available %}disabled{% endunless %}>
-        {% if current_variant.available %}
-          {{ 'products.add_to_cart' | t }}
-        {% else %}
-          {{ 'products.sold_out' | t }}
-        {% endif %}
-      </button>
     {% endform %}
 
-    {% if product.tags.size > 0 %}
-      <div class="product-page__tags">
-        {% for tag in product.tags %}
-          <span class="product-page__tag">{{ tag }}</span>
-        {% endfor %}
+    <div class="product-page__trust">
+      <div class="product-page__trust-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>{{ 'products.trust.uv_protection' | t }}</span>
       </div>
-    {% endif %}
+      <div class="product-page__trust-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>{{ 'products.trust.free_shipping' | t }}</span>
+      </div>
+      <div class="product-page__trust-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>{{ 'products.trust.warranty' | t }}</span>
+      </div>
+    </div>
   </div>
 </div>
 
 {% stylesheet %}
   .product-page {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 3rem;
-    max-width: 1200px;
-    margin: 2rem auto;
-    align-items: start;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;
+    max-width: 1200px; margin: 2rem auto; align-items: start; padding: 0 1rem;
   }
 
-  .product-page__gallery {
-    display: grid;
-    gap: 0.75rem;
+  .product-page__gallery { position: sticky; top: 5rem; }
+  .product-page__main-image {
+    position: relative; border-radius: 10px; overflow: hidden; background: #f8f8f8;
+    aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center;
   }
-  .product-page__image .image,
-  .product-page__image .image > img {
-    width: 100%;
-    height: auto;
-    border-radius: 8px;
+  .product-page__main-image img {
+    width: 100%; height: 100%; object-fit: contain;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   }
-  .product-page__image--main .image > img {
-    aspect-ratio: 4 / 3;
-    object-fit: contain;
-    background: #fafafa;
+  .product-page__main-image:hover img { transform: scale(1.05); }
+  .product-page__sale-flag {
+    position: absolute; top: 1rem; left: 1rem; background: #e53e3e; color: #fff;
+    font-size: 0.6875rem; font-weight: 700; padding: 0.3rem 0.75rem; border-radius: 4px;
+    text-transform: uppercase; letter-spacing: 0.03em;
   }
 
-  .product-page__info {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
+  .product-page__thumbs {
+    display: flex; gap: 0.5rem; margin-top: 0.75rem; overflow-x: auto;
+    scrollbar-width: none;
   }
-  .product-page__title {
-    font-size: 1.75rem;
-    margin: 0;
+  .product-page__thumbs::-webkit-scrollbar { display: none; }
+  .product-page__thumb {
+    width: 60px; height: 60px; border-radius: 6px; overflow: hidden;
+    border: 2px solid transparent; background: #f8f8f8; cursor: pointer;
+    flex-shrink: 0; padding: 0; transition: border-color 0.2s;
   }
-  .product-page__price {
-    font-size: 1.25rem;
-    font-weight: 600;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+  .product-page__thumb--active { border-color: var(--color-foreground); }
+  .product-page__thumb img { width: 100%; height: 100%; object-fit: contain; }
+
+  .product-page__info { display: flex; flex-direction: column; gap: 1.25rem; }
+
+  .product-page__badges { display: flex; gap: 0.375rem; flex-wrap: wrap; }
+  .product-page__badge {
+    font-size: 0.625rem; font-weight: 700; padding: 0.2rem 0.5rem;
+    border-radius: 3px; text-transform: uppercase; letter-spacing: 0.04em;
   }
-  .product-page__compare {
-    color: #999;
-    font-size: 1rem;
-    font-weight: 400;
+  .product-page__badge--polarized { background: #dbeafe; color: #1e40af; }
+  .product-page__badge--photo { background: #fef3c7; color: #92400e; }
+  .product-page__badge--rx { background: #dcfce7; color: #166534; }
+  .product-page__badge--cycling { background: #fce7f3; color: #9d174d; }
+
+  .product-page__title { font-size: 1.75rem; margin: 0; line-height: 1.2; }
+
+  .product-page__price-block {
+    display: flex; align-items: center; gap: 0.625rem;
   }
-  .product-page__sale-badge {
-    background: #e53e3e;
-    color: #fff;
-    font-size: 0.6875rem;
-    font-weight: 700;
-    padding: 0.2rem 0.5rem;
-    border-radius: 3px;
-    text-transform: uppercase;
+  .product-page__price { font-size: 1.5rem; font-weight: 700; }
+  .product-page__compare { color: #999; font-size: 1rem; font-weight: 400; }
+  .product-page__discount {
+    background: #fef2f2; color: #dc2626; font-size: 0.75rem; font-weight: 600;
+    padding: 0.15rem 0.5rem; border-radius: 4px;
   }
+
   .product-page__description {
-    font-size: 0.9375rem;
-    line-height: 1.6;
-    color: rgb(60, 60, 60);
+    font-size: 0.9375rem; line-height: 1.7; color: rgb(60,60,60);
+    border-top: 1px solid rgba(0,0,0,0.06); padding-top: 1.25rem;
   }
 
-  .product-page__variants label,
-  .product-page__quantity label {
-    display: block;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    margin-bottom: 0.375rem;
+  .product-page__variants label {
+    display: block; font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.375rem;
   }
   .product-page__variant-select {
-    width: 100%;
-    padding: 0.625rem;
-    border: 1px solid rgba(0, 0, 0, 0.15);
-    border-radius: 4px;
-    font-size: 0.875rem;
+    width: 100%; padding: 0.6875rem; border: 1px solid rgba(0,0,0,0.15);
+    border-radius: 6px; font-size: 0.875rem; background: #fff;
   }
+
+  .product-page__actions { display: flex; gap: 0.75rem; }
+  .product-page__quantity {
+    display: flex; border: 1px solid rgba(0,0,0,0.15); border-radius: 6px;
+    overflow: hidden; flex-shrink: 0;
+  }
+  .product-page__qty-btn {
+    width: 2.5rem; background: #fafafa; border: none; font-size: 1.125rem;
+    cursor: pointer; color: var(--color-foreground); transition: background 0.2s;
+  }
+  .product-page__qty-btn:hover { background: #f0f0f0; }
   .product-page__quantity-input {
-    width: 5rem;
-    padding: 0.625rem;
-    border: 1px solid rgba(0, 0, 0, 0.15);
-    border-radius: 4px;
-    text-align: center;
-    font-size: 0.875rem;
+    width: 3rem; padding: 0.6875rem 0; border: none;
+    border-left: 1px solid rgba(0,0,0,0.1); border-right: 1px solid rgba(0,0,0,0.1);
+    text-align: center; font-size: 0.9375rem; -moz-appearance: textfield;
   }
+  .product-page__quantity-input::-webkit-inner-spin-button,
+  .product-page__quantity-input::-webkit-outer-spin-button { -webkit-appearance: none; }
 
   .product-page__add-btn {
-    width: 100%;
-    padding: 0.875rem;
-    background: var(--color-foreground);
-    color: #fff;
-    border: none;
-    border-radius: 6px;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: opacity 0.2s;
+    flex: 1; padding: 0.875rem 1.5rem; background: var(--color-foreground); color: #fff;
+    border: none; border-radius: 6px; font-size: 1rem; font-weight: 600;
+    cursor: pointer; transition: opacity 0.2s, transform 0.15s;
   }
   .product-page__add-btn:hover { opacity: 0.85; }
-  .product-page__add-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
+  .product-page__add-btn:active { transform: scale(0.98); }
+  .product-page__add-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-  .product-page__tags {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
+  .product-page__trust {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem;
+    padding: 1.25rem 0; border-top: 1px solid rgba(0,0,0,0.06);
   }
-  .product-page__tag {
-    font-size: 0.75rem;
-    padding: 0.25rem 0.625rem;
-    border: 1px solid rgba(0, 0, 0, 0.12);
-    border-radius: 100px;
-    color: rgb(92, 95, 98);
+  .product-page__trust-item {
+    display: flex; flex-direction: column; align-items: center; gap: 0.375rem;
+    text-align: center; font-size: 0.75rem; color: rgb(92,95,98);
   }
+  .product-page__trust-item svg { color: #166534; }
 
   @media (max-width: 768px) {
-    .product-page {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-    }
+    .product-page { grid-template-columns: 1fr; gap: 1.5rem; padding: 0 1rem; margin: 1.5rem auto; }
+    .product-page__gallery { position: static; }
+    .product-page__title { font-size: 1.375rem; }
+    .product-page__price { font-size: 1.25rem; }
+    .product-page__trust { grid-template-columns: repeat(3, 1fr); }
+    .product-page__actions { flex-direction: column; }
+    .product-page__add-btn { width: 100%; }
+  }
+  @media (max-width: 480px) {
+    .product-page { padding: 0 0.75rem; margin: 1rem auto; gap: 1rem; }
+    .product-page__title { font-size: 1.125rem; }
+    .product-page__price { font-size: 1.125rem; }
+    .product-page__compare { font-size: 0.875rem; }
+    .product-page__description { font-size: 0.875rem; }
+    .product-page__trust { grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+    .product-page__trust-item { font-size: 0.625rem; }
+    .product-page__trust-item svg { width: 16px; height: 16px; }
+    .product-page__thumbs { gap: 0.375rem; }
+    .product-page__thumb { width: 48px; height: 48px; }
   }
 {% endstylesheet %}
+
+{% javascript %}
+  (function() {
+    var mainImg = document.getElementById('product-main-img');
+    if (!mainImg) return;
+    document.querySelectorAll('.product-page__thumb').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        document.querySelector('.product-page__thumb--active')?.classList.remove('product-page__thumb--active');
+        btn.classList.add('product-page__thumb--active');
+        mainImg.src = btn.dataset.fullSrc;
+        mainImg.alt = btn.dataset.alt;
+      });
+    });
+    var qtyInput = document.getElementById('quantity');
+    if (!qtyInput) return;
+    document.querySelector('[data-qty-minus]')?.addEventListener('click', function() {
+      qtyInput.value = Math.max(1, parseInt(qtyInput.value) - 1);
+    });
+    document.querySelector('[data-qty-plus]')?.addEventListener('click', function() {
+      qtyInput.value = parseInt(qtyInput.value) + 1;
+    });
+  })();
+{% endjavascript %}
 
 {% schema %}
 {

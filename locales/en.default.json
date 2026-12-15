@@ -50,7 +50,8 @@
       "email": "Email",
       "password": "Password",
       "submit": "Sign in",
-      "title": "Login",
+      "title": "Sign in",
+      "subtitle": "Welcome back to your account",
       "create_account": "Create account"
     },
     "recover": {
@@ -61,6 +62,7 @@
     },
     "register": {
       "title": "Create account",
+      "subtitle": "Join us for the best eyewear experience",
       "first_name": "First name",
       "last_name": "Last name",
       "email": "Email",
@@ -70,25 +72,40 @@
     },
     "account": {
       "title": "Account",
+      "greeting": "Welcome back, {{ name }}",
+      "details": "Account details",
+      "stats": "Overview",
+      "total_orders": "Total orders",
+      "total_spent": "Total spent",
       "orders": "Order history",
       "order": "Order",
       "date": "Date",
       "payment_status": "Payment status",
       "fulfillment_status": "Fulfillment status",
       "total": "Total",
+      "qty": "Qty",
+      "order_total": "Total",
+      "view_order": "View order",
       "no_orders": "You haven't placed any orders yet.",
-      "view_addresses": "Addresses ({{ count }})",
+      "start_shopping": "Start shopping",
+      "view_addresses": "Addresses",
       "log_out": "Log out"
     },
     "order": {
       "title": "Order {{ name }}",
+      "items": "Items",
       "product": "Product",
-      "quantity": "Quantity",
+      "quantity": "Qty",
       "price": "Price",
+      "each": "each",
       "total": "Total",
       "subtotal": "Subtotal",
       "shipping": "Shipping",
       "tax": "Tax",
+      "discount": "Discount",
+      "tracking": "Shipment tracking",
+      "tracking_number": "Tracking number",
+      "track_shipment": "Track shipment",
       "billing_address": "Billing address",
       "shipping_address": "Shipping address"
     },
@@ -131,6 +148,8 @@
     "filter": "Filter",
     "sort_by": "Sort by",
     "apply_filters": "Apply filters",
+    "category": "Category",
+    "shop_all": "Shop all",
     "sort_options": {
       "manual": "Featured",
       "best-selling": "Best selling",
@@ -147,13 +166,20 @@
     "sold_out": "Sold out",
     "sale": "Sale",
     "variant": "Style",
-    "quantity": "Quantity"
+    "quantity": "Quantity",
+    "trust": {
+      "uv_protection": "UV400 protection",
+      "free_shipping": "Free shipping",
+      "warranty": "1-year warranty"
+    }
   },
   "sections": {
     "featured_collection": {
       "empty": "Select a collection to show its products here.",
       "view_all": "View all",
-      "polarized": "Polarized"
+      "polarized": "Polarized",
+      "filter": "Filter",
+      "category": "Category"
     }
   },
   "collections": {
@@ -168,8 +194,11 @@
   },
   "password": {
     "title": "This shop is private",
+    "subtitle": "We're getting ready for launch. Enter the password to preview our store.",
     "password": "Password",
-    "enter": "Enter"
+    "enter": "Enter",
+    "owner": "Are you the store owner?",
+    "owner_link": "Log in here"
   },
   "header": {
     "home": "Home",
